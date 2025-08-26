@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Presupuesto</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestor de Presupuesto - {{ mes }}</h1>
+        <div class="summary">
+            <p><strong>Ingresos:</strong> €{{ ingresos }}</p>
+            <p><strong>Gastos:</strong> €{{ gastos }}</p>
+            <p><strong>Balance:</strong> €{{ balance }}</p>
+        </div>
+
+        <h2>Agregar Movimiento</h2>
+        <form method="POST" action="/agregar">
+            <select name="tipo" required>
+                <option value="Ingreso">Ingreso</option>
+                <option value="Gasto">Gasto</option>
+            </select>
+            <select name="categoria" required>
+                <optgroup label="Gastos">
+                    <option>Alimentación</option>
+                    <option>Transporte</option>
+                    <option>Vivienda</option>
+                    <option>Salud</option>
+                    <option>Entretenimiento</option>
+                    <option>Ropa</option>
+                    <option>Educación</option>
+                    <option>Otros Gastos</option>
+                </optgroup>
+                <optgroup label="Ingresos">
+                    <option>Salario</option>
+                    <option>Inversiones</option>
+                    <option>Otros Ingresos</option>
+                </optgroup>
+            </select>
+            <input type="number" step="0.01" name="cantidad" placeholder="Cantidad" required>
+            <input type="date" name="fecha" value="{{ mes }}-01" required>
+            <button type="submit">Agregar</button>
+        </form>
+
+        <h2>Movimientos</h2>
+        <table>
+            <tr><th>Tipo</th><th>Categoría</th><th>Cantidad</th><th>Fecha</th><th>Acciones</th></tr>
+            {% for m in movimientos %}
+            <tr>
+                <td>{{ m[1] }}</td>
+                <td>{{ m[2] }}</td>
+                <td>{{ m[3] }}</td>
+                <td>{{ m[4] }}</td>
+                <td>
+                    <a href="/eliminar/{{ m[0] }}/{{ mes }}">Eliminar</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h2>Gastos por Categoría</h2>
+        <canvas id="grafico"></canvas>
+    </div>
+    <script>
+        fetch('/datos/{{ mes }}')
+        .then(response => response.json())
+        .then(data => {
+            const labels = data.map(item => item[0]);
+            const valores = data.map(item => item[1]);
+            const ctx = document.getElementById('grafico').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: valores,
+                        backgroundColor: ['#FF6384','#36A2EB','#FFCE56','#4BC0C0','#9966FF','#FF9F40','#FFCD56','#C9CBCF']
+                    }]
+                }
+            });
+        });
+    </script>
+</body>
+</html>
